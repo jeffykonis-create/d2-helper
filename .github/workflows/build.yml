@@ -1,0 +1,17 @@
+name: APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: unzip -o d2-app.zip -d project && gradle -p project assembleDebug
+      - run: cp project/app/build/outputs/apk/debug/app-debug.apk d2.apk && gh release create "v${{ github.run_number }}" d2.apk --title "D2 ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
